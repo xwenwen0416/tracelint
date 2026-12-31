@@ -586,8 +586,10 @@ def _cmd_init(args: argparse.Namespace) -> int:
     if args.output:
         Path(args.output).write_text(payload + "\n", encoding="utf-8")
         print(draft.summary())
-        print(f"\nwrote starter contract to {args.output} — fill the behavior fields, then pass it "
-              "to `tracelint check --tools`.")
+        print(
+            f"\nwrote starter contract to {args.output} — fill the behavior fields, then pass it "
+            "to `tracelint check --tools`."
+        )
     else:
         # stdout is the contract (pipe-able); the review summary goes to stderr so it never
         # corrupts the JSON.
@@ -612,7 +614,7 @@ def _cmd_demo(args: argparse.Namespace) -> int:
         all_ok = all_ok and ok
         results.append((case, report, ok))
 
-    faults = [FaultType.TIMEOUT, FaultType.ERROR, FaultType.RATE_LIMIT]
+    faults = list(FaultType)
     runs = max(1, args.runs)
     scorecards = [
         run_scorecard(build_recovery_task(buggy=False), faults, runs=runs),

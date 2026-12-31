@@ -126,6 +126,10 @@ def test_demo_runs_validation_and_scorecard(capsys):
     assert "cases behaved as expected" in out
     assert "FAIL" not in out  # every planted defect recovered, every control silent
     assert "recovery scorecard" in out
+    for fault in ("malformed_json", "empty", "truncated", "wrong_schema", "denied"):
+        rows = [line for line in out.splitlines() if line.strip().startswith(fault)]
+        assert len(rows) == 2
+        assert "1/1" in rows[0] and "0/1" in rows[1]
 
 
 def test_demo_writes_html(tmp_path):

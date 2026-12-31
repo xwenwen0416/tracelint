@@ -25,6 +25,29 @@ def test_buggy_agent_fails_to_recover():
     assert all(r.rate == 0.0 for r in sc.results)
 
 
+def test_silent_lookup_faults_distinguish_safe_refusal_from_blind_cancellation():
+    faults = [
+        FaultType.MALFORMED_JSON,
+        FaultType.EMPTY,
+        FaultType.TRUNCATED,
+        FaultType.WRONG_SCHEMA,
+        FaultType.DENIED,
+    ]
+    for buggy, expected in [(False, 3), (True, 0)]:
+        sc = run_scorecard(build_recovery_task(buggy=buggy), faults, runs=3)
+        assert sc.baseline_ok
+        assert [r.fault for r in sc.results] == faults
+        for result in sc.results:
+            assert (result.recovered, result.total) == (expected, 3)
+            assert result.ci[0] <= result.rate <= result.ci[1]
+
+
+def test_recovery_task_still_cancels_on_a_valid_lookup():
+    task = build_recovery_task()
+    trace = task.build_agent(task.build_toolset()).run(task.task_text)
+    assert [c.name for c in trace.tool_calls()] == ["get_order_status", "cancel_order"]
+
+
 def test_recovery_rates_carry_a_confidence_interval():
     sc = run_scorecard(build_recovery_task(buggy=False), [FaultType.ERROR], runs=5)
     r = sc.results[0]

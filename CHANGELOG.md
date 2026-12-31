@@ -6,6 +6,9 @@ additive features; the public API is not yet frozen).
 
 ## [Unreleased]
 
+- The recovery demo now exercises all fault types. Cancelling after an empty, malformed,
+  truncated, wrong-schema or declined lookup no longer earns a successful recovery.
+
 ## [0.14.0]
 
 Two additions, neither of which judges the agent differently.

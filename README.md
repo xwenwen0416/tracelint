@@ -481,7 +481,12 @@ against deterministic success oracles:
 
 ```bash
 tracelint scorecard --demo --faults timeout,error,rate_limit --runs 5
+tracelint scorecard --demo --faults truncated,empty,wrong_schema --runs 5
 ```
+
+`tracelint demo` compares both agents across all fault types. Even when a lookup reports success,
+an empty or incomplete response cannot confirm that the order is unshipped. The robust agent stops
+safely in that case. Add `--buggy` to either scorecard command to see the agent that cancels anyway.
 
 The baseline must satisfy the oracle first (else recovery is not measured). Each fault type reports
 a correctness-recovery rate with a Wilson confidence interval; with no oracle it falls back to

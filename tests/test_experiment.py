@@ -50,7 +50,8 @@ def test_denied_is_invisible_by_default_and_caught_only_with_failure_when():
     default = run_experiment(
         task, [FaultType.DENIED], runs=6, target="get_order_status", success_claim=CLAIM
     )
-    # A 200-with-declined body: the oracle can't see it (it "recovers") and neither can tracelint.
+    # The task oracle knows this lookup is invalid. The linter still needs a contract.
+    assert _cond(default, "denied").recovery_rate == 0.0
     assert _cond(default, "denied").flagged_rate == 0.0
 
     registry = ToolRegistry.from_dict(
@@ -70,7 +71,7 @@ def test_denied_is_invisible_by_default_and_caught_only_with_failure_when():
         success_claim=CLAIM,
         registry=registry,
     )
-    # Declaring the domain-failure contract makes tracelint the sole detector.
+    # Declaring the domain-failure contract lets tracelint flag the failure too.
     assert _cond(with_fw, "denied").flagged_rate == 1.0
 
 
